@@ -1,6 +1,6 @@
 # symfony-mail
 
-Version: 5.0.8
+Version: 5.0.9
 
 Mails for Symfony: a sender every mail goes through, and a development mailbox
 

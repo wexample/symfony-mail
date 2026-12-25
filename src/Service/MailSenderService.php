@@ -8,6 +8,7 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\BodyRendererInterface;
 use Throwable;
 use Twig\Environment;
 use Wexample\SymfonyMail\Enum\MailStatus;
@@ -60,6 +61,7 @@ class MailSenderService
         private readonly string $defaultLocale,
         private readonly MailRepository $journal,
         private readonly Environment $twig,
+        private readonly ?BodyRendererInterface $bodyRenderer = null,
     ) {
     }
 
@@ -103,9 +105,11 @@ class MailSenderService
 
             if ($keepBody) {
                 // Drawn now rather than by the transport, to be kept; the
-                // transport finds it drawn and leaves it. Twig's own renderer,
-                // which exists only where the mailer is configured.
-                (new BodyRenderer($this->twig))->render($email);
+                // transport finds it drawn and leaves it. By the renderer the
+                // transport would have used, which draws in the mail's locale;
+                // a bare one, all there is for a sender built without it,
+                // draws in the current locale.
+                ($this->bodyRenderer ?? new BodyRenderer($this->twig))->render($email);
                 $mail->keepBody($email->getHtmlBody(), $email->getTextBody());
             }
 

@@ -156,6 +156,22 @@ class MailSenderTest extends AbstractMailboxTestCase
         $this->assertStringContainsString('Hello Ada, here is your link.', (string) $this->getMailbox()->last()->text);
     }
 
+    public function testAKeptBodyIsDrawnInTheLocaleGivenToo(): void
+    {
+        $translator = $this->getTranslator();
+        $translator->setLocale('en');
+
+        $this->getSender()->send($this->buildGreeting(), 'fr', keepBody: true);
+
+        $mail = $this->getJournal()[0];
+        $this->assertSame('Bonjour', $mail->getSubject());
+        $this->assertStringContainsString('Bonjour Ada, voici votre lien.', (string) $mail->getText());
+        $this->assertStringContainsString('Bonjour Ada, voici votre lien.', (string) $this->getMailbox()->last()->html);
+
+        // The request goes on in its own language.
+        $this->assertSame('en', $translator->getLocale());
+    }
+
     public function testAMailForNobodyIsJournaledAsDropped(): void
     {
         // The mailbox keeps every mail; a transport that delivers drops this one.
